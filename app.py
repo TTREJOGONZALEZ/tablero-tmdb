@@ -203,7 +203,7 @@ c2.metric(
 )
 c3.metric("Votos (mediana)", f"{df['votos'].median():,.0f}")
 mejor = df.sort_values(["calificacion", "votos"], ascending=False).iloc[0]
-c4.metric("Mejor calificada", f"{mejor['calificacion']:.1f}", delta=f"{mejor['titulo']} ({mejor['año']})", delta_color="off")
+c4.metric("Mejor calificada", f"{mejor['calificacion']:.1f}", delta=f"{mejor['titulo']} ({mejor['año']})", delta_color="off", delta_arrow="off")
 
 st.divider()
 
@@ -283,13 +283,13 @@ r = df_rel["log_votos"].corr(df_rel["calificacion"]) if len(df_rel) > 2 else flo
 if np.isnan(r):
     frase = "Con tan pocas películas no se puede medir la relación"
 elif r >= 0.5:
-    frase = f"Las películas más votadas también son las mejor calificadas (r = {r:.2f})"
+    frase = f"Las más votadas son también las mejor calificadas (r = {r:.2f})"
 elif r >= 0.2:
-    frase = f"A más votos, calificación algo más alta, aunque con mucha dispersión (r = {r:.2f})"
+    frase = f"A más votos, calificación algo más alta (r = {r:.2f})"
 elif r > -0.2:
-    frase = f"El número de votos casi no dice nada de la calificación (r = {r:.2f})"
+    frase = f"Los votos casi no dicen nada de la calificación (r = {r:.2f})"
 else:
-    frase = f"Las películas más votadas tienden a calificar más bajo (r = {r:.2f})"
+    frase = f"Las más votadas tienden a calificar más bajo (r = {r:.2f})"
 
 puntos = (
     alt.Chart(df_rel)
@@ -313,7 +313,7 @@ tendencia = (
     .encode(x="votos:Q", y="calificacion:Q")
 )
 g3 = (puntos + tendencia).properties(
-    height=320, title=titulo(frase, "Cada punto es una película; la línea azul es la tendencia")
+    height=320, title=titulo(frase, "Cada punto es una película; la línea azul es la tendencia y hay mucha dispersión")
 )
 
 # ---------------------------------------------------------------------------
