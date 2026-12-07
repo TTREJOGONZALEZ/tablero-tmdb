@@ -324,8 +324,12 @@ por_año = (
     .agg(calificacion=("calificacion", "mean"), peliculas=("id", "count"))
     .reset_index()
 )
-if len(por_año) >= 2:
-    a0, a1 = por_año.iloc[0], por_año.iloc[-1]
+# Para el título solo comparo años con suficientes películas (un año con 1 o 2 películas engaña)
+años_solidos = por_año[por_año["peliculas"] >= 5]
+if len(años_solidos) < 2:
+    años_solidos = por_año
+if len(años_solidos) >= 2:
+    a0, a1 = años_solidos.iloc[0], años_solidos.iloc[-1]
     cambio = a1["calificacion"] - a0["calificacion"]
     verbo = "subió" if cambio > 0.05 else "bajó" if cambio < -0.05 else "se mantuvo"
     titulo4 = (
