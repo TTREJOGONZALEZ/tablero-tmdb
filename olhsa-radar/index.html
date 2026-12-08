@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar OLHSA</title>
+<link rel="icon" href="assets/logo-olhsa.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="splash" role="status" aria-label="Cargando Radar OLHSA">
+ <div class="in">
+  <img src="assets/logo-olhsa.png" alt="OLHSA">
+  <h2>Radar de competencia</h2>
+  <p>Precios de notebooks HP, Lenovo y Dell en México</p>
+  <div class="bar"><i></i></div>
+ </div>
+</div>
+
+<section class="band top">
+ <div class="wrap">
+  <div class="brandbar"><img src="assets/logo-olhsa.png" alt="OLHSA"><div><b>OLHSA</b><br><span>Radar de competencia · notebooks HP, Lenovo y Dell</span></div></div>
+  <h1 id="finding">Cargando datos…</h1>
+  <p class="mute sub" id="findsub"></p>
+  <div class="chips" id="mechips" role="group" aria-label="Marca de referencia"></div>
+  <div class="chips" id="famchips" role="group" aria-label="Familia"></div>
+  <div class="chips" id="specchips" role="group" aria-label="Configuración"></div>
+  <div class="figs" id="figs"></div>
+  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Precios por marca"></svg></div>
+  <div class="legend"><span><i style="background:var(--hp)"></i><span id="melab">HP</span></span><span><i style="background:var(--sky)"></i>Rivales</span><span>Cada punto es un equipo; el número es el precio más bajo de la marca. Toca un punto para ver el detalle.</span></div>
+  <div class="pick" id="pick" aria-live="polite">Rivales según la battle card: <span id="rivals"></span></div>
+  <p class="mute small" id="source"></p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap grid2">
+  <div>
+   <h2>Precio de entrada por tienda</h2>
+   <p class="small">Equipo más barato de cada marca en la familia y configuración elegidas.</p>
+   <div class="scroll"><table class="stack" id="storeT"></table></div>
+  </div>
+  <div>
+   <h2>Mismo modelo, distinta tienda o fecha</h2>
+   <p class="small">Mismo número de parte visto en otra tienda o en otro corte: quién lo tiene más barato y cuánto se movió.</p>
+   <div id="same"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>Promociones detectadas</h2>
+  <p class="small">Equipos con precio rebajado o meses sin intereses. Se marcan como agresivas las de 15% o más, o 12 MSI o más.</p>
+  <div class="promos" id="promos"></div>
+  <div style="margin-top:18px"><button class="btn" id="copy">Copiar resumen para WhatsApp</button> <span class="small" id="copied"></span></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Todos los equipos</h2>
+  <div class="ctl">
+   <input type="search" id="q" placeholder="Buscar modelo, parte o procesador" aria-label="Buscar">
+   <select id="fBrand" aria-label="Marca"></select>
+   <select id="fStore" aria-label="Tienda"></select>
+   <select id="fFam" aria-label="Familia"><option value="sel">Segmento elegido arriba</option><option value="all">Todos los segmentos</option></select>
+   <select id="fSort" aria-label="Orden"><option value="p">Precio ↑</option><option value="pd">Precio ↓</option><option value="d">Mayor descuento</option></select>
+  </div>
+  <div class="scroll"><table class="stack" id="allT"></table></div>
+  <div class="pager"><button class="btn ghost" id="prev">Anterior</button><span class="small" id="pg"></span><button class="btn ghost" id="next">Siguiente</button></div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>Cargar resultados del agente</h2>
+  <p class="small">Pega la tabla que entrega el Mystery Shopper (CSV o tabla Markdown) o arrastra un Excel/CSV. Las columnas se reconocen por nombre: tienda, marca, modelo, número de parte, precio, precio antes, MSI, disponibilidad, familia HP, URL.</p>
+  <div class="grid2">
+   <div>
+    <label class="drop" id="drop" for="file">Arrastra aquí un .xlsx o .csv, o toca para elegirlo<input type="file" id="file" accept=".csv,.xlsx,.xls,.txt" hidden></label>
+    <div class="ctl">
+     <label class="small" for="defStore" style="align-self:center">Tienda si el archivo no la trae</label>
+     <input id="defStore" value="Sin tienda" style="flex:1 1 160px">
+    </div>
+    <div class="ctl">
+     <label><input type="radio" name="mode" value="add" checked style="min-height:auto"> Agregar a lo actual</label>
+     <label><input type="radio" name="mode" value="rep" style="min-height:auto"> Reemplazar todo</label>
+    </div>
+   </div>
+   <div>
+    <textarea id="paste" placeholder="Fecha,Tienda,Marca,Modelo,Número de parte,…&#10;o la tabla | Tienda | Marca | … |" aria-label="Pegar resultados"></textarea>
+    <div class="ctl"><button class="btn" id="load">Cargar texto pegado</button><button class="btn ghost" id="reset">Restaurar ejemplo</button></div>
+   </div>
+  </div>
+  <p class="status" id="status" aria-live="polite"></p>
+  <p class="small" id="dataNote"></p>
+ </div>
+</section>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
