@@ -109,12 +109,15 @@ function renderTop(){
   $('figs').innerHTML=`<div class="fg"><span>Equipos comparados</span><strong>${v.length}</strong><em>${esc(f.seg)}</em></div>`;
  }
  $('finding').innerHTML=h;$('findsub').innerHTML=sub;
+ replay($('finding'));replay($('findsub'));
+ document.querySelectorAll('#figs strong').forEach(countUp);
  $('rivals').textContent=rivOf(f).map(e=>e[0]+': '+e[1]).join(' · ');
  const st=[...new Set(rows.map(r=>r.store))],dt=[...new Set(rows.map(r=>r.date).filter(d=>/^\d{4}-/.test(d)))].sort();
  $('source').textContent=`Fuente: ${st.join(', ')}${dt.length?' · cortes del '+fd(dt[0])+' al '+fd(dt[dt.length-1]):''}${isSample?' · datos: reporte OLHSA de Cyberpuerta (3 nov) + búsqueda Mystery Shopper (oct–dic)':''} · familias según battle card OLHSA.`;
 }
 
 const svg=$('chart');
+let animDots=true;
 function draw(){
  const v=view(),W=svg.clientWidth||800;
  const br=[me,...BRANDS.filter(b=>b!==me)].filter(b=>v.some(r=>r.brand===b)).concat([...new Set(v.map(r=>r.brand))].filter(b=>!BRANDS.includes(b)));
@@ -132,16 +135,17 @@ function draw(){
  br.forEach((b,i)=>{
   const y=T+i*RH+RH/2,rs=v.filter(r=>r.brand===b),m=minBy(rs),c=b===me?'var(--hp)':'var(--sky)';
   g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#262b32"/><text x="${L-12}" y="${y+5}" text-anchor="end" style="font-weight:600">${esc(b)}</text>`;
-  rs.forEach(r=>{const k=rows.indexOf(r);g+=`<circle class="dot" data-k="${k}" cx="${x(r.price)}" cy="${y+(rnd()-.5)*18}" r="6" fill="${c}" fill-opacity="${b===me?.95:.7}" stroke="var(--sea)"><title>${esc(r.model||r.part)} · ${mx(r.price)} · ${esc(r.store)}</title></circle>`});
+  if(b===me&&m)g+=`<circle class="halo" cx="${x(m.price)}" cy="${y}" r="8"/>`;
+  rs.forEach((r,j)=>{const k=rows.indexOf(r);g+=`<circle class="dot${animDots?' pop':''}" style="animation-delay:${animDots?Math.min(900,i*120+j*14):0}ms" data-k="${k}" cx="${x(r.price)}" cy="${y+(rnd()-.5)*18}" r="6" fill="${c}" fill-opacity="${b===me?.95:.7}" stroke="var(--sea)"><title>${esc(r.model||r.part)} · ${mx(r.price)} · ${esc(r.store)}</title></circle>`});
   const mxp=x(m.price),right=mxp>W*.75;
   g+=`<text x="${right?mxp-12:mxp+12}" y="${y-12}" text-anchor="${right?'end':'start'}" style="font-weight:700">${mx(m.price)}</text>`;
  });
- svg.innerHTML=g;
+ svg.innerHTML=g;animDots=false;
 }
 const ro=new ResizeObserver(draw);ro.observe($('fig'));
 svg.addEventListener('click',e=>{
  const k=e.target.dataset?.k;if(k==null)return;const r=rows[+k];
- $('pick').innerHTML=`<b>${esc(r.brand)} ${esc(r.model||'')}</b> · ${esc(r.part)} · <b>${mx(r.price)}</b>${r.before?` <s>${mx(r.before)}</s>`:''} en ${esc(r.store)}<br><span class="mute">${esc(r.desc)}</span>${r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener">Ver en tienda</a>`:''}`;
+ replay($('pick'));$('pick').innerHTML=`<b>${esc(r.brand)} ${esc(r.model||'')}</b> · ${esc(r.part)} · <b>${mx(r.price)}</b>${r.before?` <s>${mx(r.before)}</s>`:''} en ${esc(r.store)}<br><span class="mute">${esc(r.desc)}</span>${r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener">Ver en tienda</a>`:''}`;
 });
 
 function renderStores(){
@@ -163,7 +167,7 @@ function promoRows(){return rows.filter(r=>r.price&&(r.pct>0||r.msi>0)).sort((a,
 function renderPromos(){
  const p=promoRows().slice(0,12);
  if(!p.length){$('promos').innerHTML='<div class="empty">Sin promociones en los datos cargados.</div>';return}
- $('promos').innerHTML=p.map(r=>{const ag=(r.pct||0)>=15||r.msi>=12;return `<div class="promo">${ag?'<span class="tag">Agresiva</span> ':''}<span class="small">${esc(r.store)}</span><b>${mx(r.price)} ${r.before?`<s style="font-size:16px">${mx(r.before)}</s>`:''}</b><p><strong>${esc(r.brand)}</strong> ${esc(r.model||r.part)}${r.pct?` · ${r.pct}% menos`:''}${r.msi?` · ${r.msi} MSI`:''}</p>${r.seller?`<p class="small">Vende ${esc(r.seller)}</p>`:''}<p class="small">${esc((f=>f?f.seg:'Sin segmento')(FAMS.find(f=>f.k===r.fam)))}${r.promo?' · '+esc(r.promo):''}</p></div>`}).join('');
+ $('promos').innerHTML=p.map((r,i)=>{const ag=(r.pct||0)>=15||r.msi>=12;return `<div class="promo" style="animation-delay:${i*60}ms">${ag?'<span class="tag">Agresiva</span> ':''}<span class="small">${esc(r.store)}</span><b>${mx(r.price)} ${r.before?`<s style="font-size:16px">${mx(r.before)}</s>`:''}</b><p><strong>${esc(r.brand)}</strong> ${esc(r.model||r.part)}${r.pct?` · ${r.pct}% menos`:''}${r.msi?` · ${r.msi} MSI`:''}</p>${r.seller?`<p class="small">Vende ${esc(r.seller)}</p>`:''}<p class="small">${esc((f=>f?f.seg:'Sin segmento')(FAMS.find(f=>f.k===r.fam)))}${r.promo?' · '+esc(r.promo):''}</p></div>`}).join('');
 }
 function fillSel(id,vals,lab){const s=$(id),c=s.value;s.innerHTML=`<option value="">${lab}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('');s.value=vals.includes(c)?c:''}
 function renderAll(){
@@ -171,11 +175,12 @@ function renderAll(){
  let a=rows.filter(r=>(ff==='all'||r.fam===fam)&&(!b||r.brand===b)&&(!s||r.store===s)&&(!q||norm([r.part,r.model,r.desc,r.store].join(' ')).includes(q)));
  a.sort(o==='d'?(x,y)=>(y.pct||0)-(x.pct||0):o==='pd'?(x,y)=>(y.price||0)-(x.price||0):(x,y)=>(x.price??1e12)-(y.price??1e12));
  const P=40,n=Math.max(1,Math.ceil(a.length/P));page=Math.min(page,n-1);
- $('allT').innerHTML='<thead><tr><th>Tienda</th><th>Marca</th><th>Equipo</th><th>Segmento</th><th class="n">Precio</th><th class="n">Antes</th><th>Disp.</th></tr></thead><tbody>'+(a.slice(page*P,page*P+P).map(r=>`<tr><td>${esc(r.store)}${r.seller?`<br><span class="small">vende ${esc(r.seller)}</span>`:''}</td><td class="${r.brand===me?'hpb':''}">${esc(r.brand)}</td><td>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.desc)}</a>`:esc(r.desc)}<br><span class="small">${esc(r.part)}</span></td><td>${esc((f=>f?f.seg:'—')(FAMS.find(f=>f.k===r.fam)))}${r.aprox?' <span class="small">(aprox.)</span>':''}</td><td class="n">${r.price?mx(r.price):'no verificado'}</td><td class="n">${r.before?mx(r.before):''}</td><td>${esc(r.avail)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Ningún equipo coincide.</td></tr>')+'</tbody>';
+ $('allT').innerHTML='<thead><tr><th>Tienda</th><th>Marca</th><th>Equipo</th><th>Segmento</th><th class="n">Precio</th><th class="n">Antes</th><th>Disp.</th></tr></thead><tbody>'+(a.slice(page*P,page*P+P).map((r,i)=>`<tr style="animation-delay:${i*18}ms"><td>${esc(r.store)}${r.seller?`<br><span class="small">vende ${esc(r.seller)}</span>`:''}</td><td class="${r.brand===me?'hpb':''}">${esc(r.brand)}</td><td>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.desc)}</a>`:esc(r.desc)}<br><span class="small">${esc(r.part)}</span></td><td>${esc((f=>f?f.seg:'—')(FAMS.find(f=>f.k===r.fam)))}${r.aprox?' <span class="small">(aprox.)</span>':''}</td><td class="n">${r.price?mx(r.price):'no verificado'}</td><td class="n">${r.before?mx(r.before):''}</td><td>${esc(r.avail)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Ningún equipo coincide.</td></tr>')+'</tbody>';
  $('pg').textContent=`${a.length} equipos · página ${page+1} de ${n}`;
  $('prev').disabled=page===0;$('next').disabled=page>=n-1;
 }
 function renderAllViews(){
+ animDots=true;
  fillSel('fBrand',[...new Set(rows.map(r=>r.brand))].sort(),'Todas las marcas');
  fillSel('fStore',[...new Set(rows.map(r=>r.store))].sort(),'Todas las tiendas');
  $('melab').textContent=me;renderChips();renderTop();draw();renderStores();renderSame();renderPromos();renderAll();
@@ -248,6 +253,15 @@ spc=bestSpec();
 renderAllViews();
 }
 
+/* Animaciones de la interfaz */
+function replay(el){if(!el)return;el.classList.remove('swap');void el.offsetWidth;el.classList.add('swap')}
+function countUp(el){
+ const t=el.textContent.trim(),m=t.match(/^([+\-$]*)([\d,]+(?:\.\d+)?)(%?)$/);
+ if(!m||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const end=parseFloat(m[2].replace(/,/g,'')),dec=(m[2].split('.')[1]||'').length,t0=performance.now(),D=800;
+ const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.textContent=m[1]+(end*e).toLocaleString('es-MX',{minimumFractionDigits:dec,maximumFractionDigits:dec})+m[3];if(k<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
 /* Animación de entrada: se cierra sola o con un clic */
 {
  const sp=document.getElementById('splash');
@@ -260,3 +274,20 @@ renderAllViews();
  }
 }
 
+
+/* Onda al tocar botones */
+document.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('.chip,.btn');if(!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),d=document.createElement('span');
+ d.className='ripple';Object.assign(d.style,{width:s+'px',height:s+'px',left:(e.clientX-r.left-s/2)+'px',top:(e.clientY-r.top-s/2)+'px'});
+ b.appendChild(d);d.addEventListener('animationend',()=>d.remove());
+});
+/* Las secciones aparecen al bajar */
+{
+ const secs=[...document.querySelectorAll('section.band')].slice(1);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  secs.forEach(s=>s.classList.add('reveal'));
+  const check=()=>secs.forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*0.92)s.classList.add('seen')});
+  addEventListener('scroll',check,{passive:true});addEventListener('resize',check);check();
+ }
+}

@@ -86,3 +86,48 @@ a{color:inherit}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash{transition:none}}
+
+/* ===== Movimiento ===== */
+.chip{position:relative;overflow:hidden;transition:transform .18s ease,background .25s,color .25s,border-color .25s,box-shadow .25s}
+.chip:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.chip:active{transform:scale(.94)}
+.chip[aria-pressed=true]{animation:chipOn .4s ease}
+@keyframes chipOn{0%{transform:scale(.88)}60%{transform:scale(1.07)}100%{transform:none}}
+#mechips .chip[aria-pressed=true]{background:var(--hp);border-color:var(--hp);color:#fff;box-shadow:0 0 0 0 rgba(232,38,45,.6);animation:chipOn .4s ease,ring 2.2s ease-out .4s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(232,38,45,.55)}70%,100%{box-shadow:0 0 0 12px rgba(232,38,45,0)}}
+.btn{position:relative;overflow:hidden;transition:transform .18s ease,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.btn:active{transform:scale(.96)}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .7s ease}
+.btn:hover::after{left:130%}
+.btn:disabled{opacity:.4;transform:none;box-shadow:none}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:ripple .6s ease-out forwards;pointer-events:none}
+@keyframes ripple{to{transform:scale(2.6);opacity:0}}
+.swap{animation:swap .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.fg{animation:swap .55s cubic-bezier(.2,.8,.2,1) both}
+.fg:nth-child(2){animation-delay:.08s}.fg:nth-child(3){animation-delay:.16s}.fg:nth-child(4){animation-delay:.24s}
+.dot{transform-box:fill-box;transform-origin:center}
+.dot.pop{animation:pop .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.halo{fill:none;stroke:var(--hp);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:halo 2s ease-out infinite;pointer-events:none}
+@keyframes halo{from{transform:scale(1);opacity:.9}to{transform:scale(3);opacity:0}}
+.brandbar img{animation:float 4s ease-in-out infinite;transition:filter .3s}
+.brandbar img:hover{filter:drop-shadow(0 0 10px rgba(232,38,45,.8))}
+@keyframes float{50%{transform:translateY(-4px) rotate(-6deg)}}
+.promo{animation:swap .5s cubic-bezier(.2,.8,.2,1) both;transition:transform .22s ease,box-shadow .22s}
+.promo:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(0,0,0,.16)}
+.tag{animation:tagPulse 1.8s ease-out infinite}
+@keyframes tagPulse{0%{box-shadow:0 0 0 0 rgba(232,38,45,.5)}80%,100%{box-shadow:0 0 0 8px rgba(232,38,45,0)}}
+#allT tbody tr{animation:swap .4s ease both}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:color-mix(in srgb,var(--hp) 7%,transparent)}
+td.best{animation:bestIn .9s ease}
+@keyframes bestIn{0%{background:color-mix(in srgb,var(--good) 25%,transparent)}100%{background:transparent}}
+.drop{transition:border-color .25s,background .25s,transform .25s}
+.drop:hover{border-color:var(--hp);transform:scale(1.01)}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.seen{opacity:1;transform:none}
+input,select,textarea{transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--hp);box-shadow:0 0 0 4px color-mix(in srgb,var(--hp) 18%,transparent)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
